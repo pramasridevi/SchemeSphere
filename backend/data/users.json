@@ -1,0 +1,32 @@
+[
+  {
+    "name": "SRI LALITHA YELISETTI",
+    "email": "lalithayelisetti02@gmail.com",
+    "password": "$2a$10$IDzufV/tpJV2Cyk7HMLEhe39uS95BgV30vMtwLcbdYQ0rRikdZd0e",
+    "state": "Andhra Pradesh",
+    "occupation": "Citizen",
+    "category": "General",
+    "isVerified": true,
+    "verifiedAt": "2026-11-23T07:01:10.839Z",
+    "district": "kakinada",
+    "phone": "",
+    "interests": []
+  },
+  {
+    "name": "Ramasridevi",
+    "email": "ramasri@gmail.com",
+    "password": "$2a$10$QxclJ9uIFJYt9JjjMaY6xexlRvJbQi5eHin3VO6fULWHisumUHouO",
+    "state": "Andhra Pradesh",
+    "district": "eluru",
+    "phone": "9052438442",
+    "interests": [
+      "Agriculture",
+      "Education"
+    ],
+    "profileCompleted": true,
+    "occupation": "",
+    "category": "",
+    "isVerified": true,
+    "verifiedAt": "2026-11-23T12:25:58.240Z"
+  }
+]
