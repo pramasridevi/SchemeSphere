@@ -65,7 +65,10 @@
     "benefit": "ಪ್ರಮುಖ ಪ್ರಯೋಜನ", "overview": "ಯೋಜನೆಯ ವಿವರ", "eligibility": "ಅರ್ಹತಾ ಮಾನದಂಡಗಳು",
     "documents": "ಅಗತ್ಯ ದಾಖಲೆಗಳು", "close": "ಮುಚ್ಚಿ", "official": "ಅಧಿಕೃತ ಪೋರ್ಟಲ್",
     "demo": "ಪ್ರದರ್ಶನಕ್ಕಾಗಿ ಮಾದರಿ ಮಾಹಿತಿ", "department": "ಇಲಾಖೆ",
-    "centralSector": "ಕೇಂದ್ರ ವಲಯ", "centrallySponsored": "ಕೇಂದ್ರ ಪ್ರಾಯೋಜಿತ"
+    "centralSector": "ಕೇಂದ್ರ ವಲಯ", "centrallySponsored": "ಕೇಂದ್ರ ಪ್ರಾಯೋಜಿತ",
+    "maximumAssistance": "ಗರಿಷ್ಠ ಸಹಾಯ", "deadline": "ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಕೊನೆಯ ದಿನ",
+    "conditions": "ಮುಖ್ಯ ಷರತ್ತುಗಳು", "applicationSteps": "ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ವಿಧಾನ",
+    "sourceChecked": "ಮೂಲ: {{source}} · ಕೊನೆಯ ಪರಿಶೀಲನೆ {{date}}", "documentsCompleted": "{{total}}ರಲ್ಲಿ {{completed}} ದಾಖಲೆಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ"
   },
   "assistant": {
     "badge": "ಸಹಜ ಭಾಷಾ ನೆರವು", "title": "ನಿಮ್ಮ ಸರ್ಕಾರಿ ಯೋಜನೆ ಸಹಾಯಕ",
@@ -170,8 +173,21 @@
     "footer": "SchemeSphere ನಾಗರಿಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", "backPortal": "ಸಾರ್ವಜನಿಕ ಪೋರ್ಟಲ್‌ಗೆ ಹಿಂತಿರುಗಿ",
     "greeting": "ನಮಸ್ಕಾರ, {{name}}!", "active": "ಸಕ್ರಿಯ", "notSpecified": "ನಮೂದಿಸಿಲ್ಲ",
     "forState": "{{state}}ಗಾಗಿ", "matchesInterests": "ನಿಮ್ಮ ಆಸಕ್ತಿಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ",
-    "profileCompletion": "2ರಲ್ಲಿ {{count}} ಪ್ರೊಫೈಲ್ ವಿವರಗಳು ಪೂರ್ಣ", "notProvided": "ನೀಡಿಲ್ಲ",
-    "eligibilityNote": "ಅರ್ಹತೆಯು ಯೋಜನೆಯ ನಿಯಮಗಳನ್ನು ಅವಲಂಬಿಸಿದೆ"
+    "profileCompletion": "10ರಲ್ಲಿ {{count}} ಪ್ರೊಫೈಲ್ ವಿವರಗಳು ಪೂರ್ಣ", "notProvided": "ನೀಡಿಲ್ಲ",
+    "eligibilityNote": "ಅರ್ಹತೆಯು ಯೋಜನೆಯ ನಿಯಮಗಳನ್ನು ಅವಲಂಬಿಸಿದೆ",
+    "eligibleSchemes": "ನಿಯಮಗಳಿಗೆ ಹೊಂದಾಣಿಕೆ", "favorites": "ಉಳಿಸಿದ ಯೋಜನೆಗಳು", "savedSchemes": "ನಿಮ್ಮ ಮೆಚ್ಚಿನ ಯೋಜನೆಗಳು",
+    "favoritesOnly": "ಮೆಚ್ಚಿನವುಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಿ", "loadingSchemes": "ಪರಿಶೀಲಿಸಿದ ಯೋಜನೆ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+    "loadError": "ಪ್ರೊಫೈಲ್ ಅಥವಾ ಯೋಜನೆ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    "actionError": "ಈ ಬದಲಾವಣೆಯನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", "noRecommendations": "ಇನ್ನೂ ಪರಿಶೀಲಿಸಿದ ಯೋಜನೆ ಹೊಂದಾಣಿಕೆಗಳಿಲ್ಲ."
+  },
+  "eligibility": {
+    "eligible": "ನಿಮ್ಮ ಉತ್ತರಗಳ ಪ್ರಕಾರ ಅರ್ಹರು", "potentially_eligible": "ಅರ್ಹರಾಗಿರಬಹುದು",
+    "not_eligible": "ನಿಮ್ಮ ಉತ್ತರಗಳ ಪ್ರಕಾರ ಅರ್ಹರಲ್ಲ", "allStatuses": "ಎಲ್ಲಾ ಅರ್ಹತಾ ಫಲಿತಾಂಶಗಳು",
+    "notEligibleTitle": "ನಿಮ್ಮ ಉತ್ತರಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗದ ಯೋಜನೆಗಳು", "missingInformation": "ಇನ್ನೂ ಅಗತ್ಯವಿರುವ ಮಾಹಿತಿ",
+    "ruleBased": "ಪ್ರಕಟಿತ ಮಾನದಂಡಗಳು ಮತ್ತು ನಿಮ್ಮ ಉತ್ತರಗಳ ಆಧಾರದ ಮೇಲೆ ಮಾತ್ರ",
+    "addFavorite": "ಯೋಜನೆಯನ್ನು ಉಳಿಸಿ", "removeFavorite": "ಉಳಿಸಿದ ಯೋಜನೆಯನ್ನು ತೆಗೆದುಹಾಕಿ",
+    "preliminaryNotice": "ಇದು ಪ್ರಾಥಮಿಕ ಪರಿಶೀಲನೆ ಮಾತ್ರ. ಅಂತಿಮ ಅರ್ಹತೆ ಮತ್ತು ಅನುಮೋದನೆಯನ್ನು ಸರ್ಕಾರಿ ಅಧಿಕಾರಿಗಳು ನಿರ್ಧರಿಸುತ್ತಾರೆ.",
+    "resultExplanation": "ಈ ಫಲಿತಾಂಶವನ್ನು ಹೇಗೆ ನಿರ್ಧರಿಸಲಾಗಿದೆ"
   },
   "modal": {
     "welcome": "SchemeSphereಗೆ ಮರಳಿ ಸ್ವಾಗತ", "profile": "ನಾಗರಿಕ ಅರ್ಹತಾ ಪ್ರೊಫೈಲ್",
@@ -203,6 +219,21 @@
     "save": "ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ", "saving": "ಪ್ರೊಫೈಲ್ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", "continue": "ಉಳಿಸಿ ಮುಂದುವರಿಸಿ",
     "edit": "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ", "saved": "ಪ್ರೊಫೈಲ್ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ.",
     "required": "{{field}} ಅಗತ್ಯವಿದೆ.", "invalidAge": "1ರಿಂದ 120ರೊಳಗಿನ ವಯಸ್ಸನ್ನು ನಮೂದಿಸಿ.",
-    "invalidIncome": "ಸರಿಯಾದ ವಾರ್ಷಿಕ ಕುಟುಂಬ ಆದಾಯವನ್ನು ನಮೂದಿಸಿ.", "familyHelp": "ಗುರುತಿನ ಸಂಖ್ಯೆ ಅಥವಾ ಸೂಕ್ಷ್ಮ ದಾಖಲೆಗಳನ್ನು ನೀಡಬೇಡಿ."
+    "invalidIncome": "ಸರಿಯಾದ ವಾರ್ಷಿಕ ಕುಟುಂಬ ಆದಾಯವನ್ನು ನಮೂದಿಸಿ.", "familyHelp": "ಗುರುತಿನ ಸಂಖ್ಯೆ ಅಥವಾ ಸೂಕ್ಷ್ಮ ದಾಖಲೆಗಳನ್ನು ನೀಡಬೇಡಿ.",
+    "interests": "ಯೋಜನೆಗಳ ಆಸಕ್ತಿ", "schemeQuestions": "ಯೋಜನೆಗೆ ಸಂಬಂಧಿಸಿದ ಪ್ರಶ್ನೆಗಳು",
+    "answerHelp": "ಖಚಿತವಾಗಿಲ್ಲದಿದ್ದರೆ “ತಿಳಿದಿಲ್ಲ” ಆಯ್ಕೆಮಾಡಿ. SchemeSphere ಸರ್ಕಾರಿ ದಾಖಲೆಗಳೊಂದಿಗೆ ಉತ್ತರಗಳನ್ನು ಪರಿಶೀಲಿಸುವುದಿಲ್ಲ.",
+    "yes": "ಹೌದು", "no": "ಇಲ್ಲ", "unknown": "ತಿಳಿದಿಲ್ಲ",
+    "pmKisanLandholding": "ನಿಮ್ಮ ಕುಟುಂಬ PM-KISAN ಭೂಮಿಯ ಮಾಲೀಕತ್ವದ ಮಾನದಂಡವನ್ನು ಪೂರೈಸುತ್ತದೆಯೇ?",
+    "pmKisanExclusion": "PM-KISAN ಹೊರತಾಗಿಸುವ ಮಾನದಂಡಗಳು ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಅನ್ವಯಿಸುತ್ತವೆಯೇ?",
+    "pmSvanidhiVendor": "ಸ್ಥಳೀಯ ನಿಯಮಗಳ ಪ್ರಕಾರ ನೀವು ಬೀದಿ ವ್ಯಾಪಾರಿಯೇ?",
+    "pmSvanidhiNotified": "ನಿಮ್ಮ ರಾಜ್ಯ/ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ Street Vendors Act ಅಡಿಯಲ್ಲಿ PM SVANidhi ಅನ್ನು ಅಧಿಸೂಚಿಸಿದೆಯೇ?",
+    "pmSvanidhiProof": "ಯಾವ ವ್ಯಾಪಾರಿ ದಾಖಲೆ ಅಥವಾ ಅರ್ಜಿ ವಿಧಾನ ಅನ್ವಯಿಸುತ್ತದೆ?",
+    "certificate": "ಮಾರಾಟ ಪ್ರಮಾಣಪತ್ರ", "identityCard": "ವ್ಯಾಪಾರಿ ಗುರುತಿನ ಚೀಟಿ",
+    "letterOfRecommendation": "ಶಿಫಾರಸು ಪತ್ರ (LoR) ವಿಧಾನ", "none": "ಇಲ್ಲ / ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ",
+    "genderFemale": "ಮಹಿಳೆ", "genderMale": "ಪುರುಷ", "genderNonBinary": "ನಾನ್-ಬೈನರಿ", "genderPreferNotToSay": "ಹೇಳಲು ಇಚ್ಛಿಸುವುದಿಲ್ಲ",
+    "categoryGeneral": "ಸಾಮಾನ್ಯ", "categoryOBC": "OBC", "categorySC": "SC", "categoryST": "ST",
+    "educationNone": "ಔಪಚಾರಿಕ ಶಿಕ್ಷಣವಿಲ್ಲ", "educationPrimary": "ಪ್ರಾಥಮಿಕ", "educationSecondary": "ಪ್ರೌಢ",
+    "educationHigherSecondary": "ಪದವಿಪೂರ್ವ", "educationDiploma": "ಡಿಪ್ಲೊಮಾ",
+    "educationUndergraduate": "ಪದವಿ", "educationPostgraduate": "ಸ್ನಾತಕೋತ್ತರ", "educationOther": "ಇತರೆ"
   }
 }

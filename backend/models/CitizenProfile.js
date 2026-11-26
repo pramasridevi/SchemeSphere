@@ -12,6 +12,10 @@ const citizenProfileSchema = new mongoose.Schema({
   category: { type: String, required: true, enum: ['General', 'OBC', 'SC', 'ST'] },
   education: { type: String, required: true, enum: ['No formal education', 'Primary', 'Secondary', 'Higher secondary', 'Diploma', 'Undergraduate', 'Postgraduate', 'Other'] },
   familyDetails: { type: String, required: true, trim: true, maxlength: 1000 },
+  interests: { type: [String], default: [] },
+  schemeAnswers: { type: mongoose.Schema.Types.Mixed, default: {} },
+  favoriteSchemeIds: { type: [String], default: [] },
+  documentChecklist: { type: Map, of: [String], default: {} },
 }, { timestamps: true, versionKey: false });
 
 export default mongoose.models.CitizenProfile

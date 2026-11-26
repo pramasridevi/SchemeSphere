@@ -23,6 +23,8 @@ const governmentSchemeSchema = new mongoose.Schema({
   matchingReason: { type: String, required: true },
   notMatchingReason: { type: String, required: true },
   plainLanguageExplanation: { type: String, required: true },
+  eligibilityRules: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  relevanceKeywords: { type: [String], default: [] },
 }, { timestamps: true, versionKey: false });
 
 export default mongoose.models.GovernmentScheme

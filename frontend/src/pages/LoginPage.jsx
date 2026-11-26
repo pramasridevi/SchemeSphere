@@ -81,8 +81,14 @@ export default function LoginPage() {
 
         navigate('/dashboard');
       } else {
-        setAuthError(result.status === 404 ? t('auth.accountNotFound') : t('auth.invalidCredentials'));
-        if (result.notRegistered || result.status === 404) {
+        setAuthError(
+          result.notRegistered
+            ? t('auth.accountNotFound')
+            : result.status === 401
+              ? t('auth.invalidCredentials')
+              : result.error || t('auth.unexpectedError'),
+        );
+        if (result.notRegistered) {
           setNotRegisteredError(true);
         }
         setIsLoading(false);

@@ -65,6 +65,10 @@
     "benefit": "Key Benefit", "overview": "Scheme Overview", "eligibility": "Eligibility Criteria",
     "documents": "Required Documents", "close": "Close", "official": "Official Portal",
     "demo": "Sample data for demonstration", "department": "Department",
+    "maximumAssistance": "Maximum assistance", "deadline": "Application deadline",
+    "conditions": "Important conditions", "applicationSteps": "How to apply",
+    "sourceChecked": "Source: {{source}} · Last checked {{date}}",
+    "documentsCompleted": "{{completed}} of {{total}} documents checked",
     "centralSector": "Central Sector", "centrallySponsored": "Centrally Sponsored"
   },
   "assistant": {
@@ -170,8 +174,22 @@
     "footer": "SchemeSphere Citizen Dashboard", "backPortal": "Back to Public Portal",
     "greeting": "Namaste, {{name}}!", "active": "Active", "notSpecified": "Not specified",
     "forState": "For {{state}}", "matchesInterests": "Matches your interests",
-    "profileCompletion": "{{count}} of 2 profile details set", "notProvided": "Not provided",
-    "eligibilityNote": "Eligibility depends on scheme rules"
+    "profileCompletion": "{{count}} of 10 profile details set", "notProvided": "Not provided",
+    "eligibilityNote": "Eligibility depends on scheme rules",
+    "eligibleSchemes": "Rule matches", "favorites": "Saved schemes", "savedSchemes": "Your favorite schemes",
+    "favoritesOnly": "Show favorites only", "loadingSchemes": "Loading verified scheme matches...",
+    "loadError": "Could not load your profile or scheme matches. Please try again.",
+    "actionError": "Could not save this change. Please try again.",
+    "noRecommendations": "No verified scheme matches are available yet."
+  },
+  "eligibility": {
+    "eligible": "Eligible based on your answers", "potentially_eligible": "Potentially eligible",
+    "not_eligible": "Not eligible based on your answers", "allStatuses": "All eligibility results",
+    "notEligibleTitle": "Schemes not matching your answers", "missingInformation": "Still needed",
+    "ruleBased": "Based only on published criteria and your answers",
+    "addFavorite": "Save scheme", "removeFavorite": "Remove saved scheme",
+    "preliminaryNotice": "Preliminary screening only. The government authority makes the final eligibility and approval decision.",
+    "resultExplanation": "How this result was calculated"
   },
   "modal": {
     "welcome": "Welcome Back to SchemeSphere", "profile": "Citizen Eligibility Profile",
@@ -205,6 +223,21 @@
     "save": "Save Profile", "saving": "Saving Profile...", "continue": "Save and Continue",
     "edit": "Edit Profile", "saved": "Profile saved successfully.",
     "required": "{{field}} is required.", "invalidAge": "Enter an age from 1 to 120.",
-    "invalidIncome": "Enter a valid annual family income.", "familyHelp": "Do not include identity numbers or sensitive documents."
+    "invalidIncome": "Enter a valid annual family income.", "familyHelp": "Do not include identity numbers or sensitive documents.",
+    "interests": "Scheme interests", "schemeQuestions": "Scheme-specific questions",
+    "answerHelp": "Choose “Not sure” when you cannot confirm a fact. SchemeSphere does not verify these answers with government records.",
+    "yes": "Yes", "no": "No", "unknown": "Not sure",
+    "pmKisanLandholding": "Does your family meet the PM-KISAN landholding criterion?",
+    "pmKisanExclusion": "Do PM-KISAN exclusion criteria apply to your family?",
+    "pmSvanidhiVendor": "Are you a street vendor under your local rules?",
+    "pmSvanidhiNotified": "Has your State or UT notified PM SVANidhi under the Street Vendors Act?",
+    "pmSvanidhiProof": "Which vendor document or application route applies?",
+    "certificate": "Certificate of Vending", "identityCard": "Vendor identity card",
+    "letterOfRecommendation": "Letter of Recommendation (LoR) route", "none": "None / not yet available",
+    "genderFemale": "Female", "genderMale": "Male", "genderNonBinary": "Non-binary", "genderPreferNotToSay": "Prefer not to say",
+    "categoryGeneral": "General", "categoryOBC": "OBC", "categorySC": "SC", "categoryST": "ST",
+    "educationNone": "No formal education", "educationPrimary": "Primary", "educationSecondary": "Secondary",
+    "educationHigherSecondary": "Higher secondary", "educationDiploma": "Diploma",
+    "educationUndergraduate": "Undergraduate", "educationPostgraduate": "Postgraduate", "educationOther": "Other"
   }
 }

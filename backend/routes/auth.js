@@ -2,7 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { isValidEmail } from '../utils/validateEmail.js';
-import { findUserByEmail, saveUser } from '../data/db.js';
+import { createUser, findUserByEmail, saveUser } from '../data/authStore.js';
 
 const router = express.Router();
 const PROFILE_STATES = [
@@ -20,6 +20,11 @@ const PROFILE_INTERESTS = [
 ];
 
 function createSessionToken(user) {
+  if ((process.env.NODE_ENV === 'production' || process.env.VERCEL) && !process.env.JWT_SECRET) {
+    const error = new Error('JWT_SECRET is not configured.');
+    error.status = 503;
+    throw error;
+  }
   const jwtSecret = process.env.JWT_SECRET || 'schemesphere_super_secret_jwt_key_2026';
   return jwt.sign(
     { email: user.email, name: user.name },
@@ -56,7 +61,7 @@ router.post('/register', async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (findUserByEmail(normalizedEmail)) {
+    if (await findUserByEmail(normalizedEmail)) {
       return res.status(409).json({
         error: 'An account with this email address already exists. Please log in.',
       });
@@ -76,7 +81,7 @@ router.post('/register', async (req, res) => {
       isVerified: true,
       verifiedAt: new Date().toISOString(),
     };
-    saveUser(user);
+    await createUser(user);
 
     return res.status(201).json({
       success: true,
@@ -85,7 +90,14 @@ router.post('/register', async (req, res) => {
     });
   } catch (error) {
     console.error('[Auth Error - Register]', error);
-    return res.status(500).json({ error: 'Server error processing registration request.' });
+    if (error.code === 11000) {
+      return res.status(409).json({ error: 'An account with this email address already exists. Please log in.' });
+    }
+    return res.status(error.status || 500).json({
+      error: error.status === 503
+        ? error.message
+        : 'Server error processing registration request.',
+    });
   }
 });
 
@@ -101,7 +113,7 @@ router.post('/login', async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const user = findUserByEmail(normalizedEmail);
+    const user = await findUserByEmail(normalizedEmail);
     if (!user) {
       return res.status(404).json({
         error: 'No account found with this email address. Please register first.',
@@ -123,11 +135,15 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     console.error('[Auth Error - Login]', error);
-    return res.status(500).json({ error: 'Server error processing login request.' });
+    return res.status(error.status || 500).json({
+      error: error.status === 503
+        ? error.message
+        : 'Server error processing login request.',
+    });
   }
 });
 
-router.put('/profile', (req, res) => {
+router.put('/profile', async (req, res) => {
   const authorization = req.headers.authorization || '';
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
   if (!token) {
@@ -136,13 +152,23 @@ router.put('/profile', (req, res) => {
 
   let tokenUser;
   try {
+    if ((process.env.NODE_ENV === 'production' || process.env.VERCEL) && !process.env.JWT_SECRET) {
+      return res.status(503).json({ error: 'JWT_SECRET is not configured.' });
+    }
     const jwtSecret = process.env.JWT_SECRET || 'schemesphere_super_secret_jwt_key_2026';
     tokenUser = jwt.verify(token, jwtSecret);
   } catch {
     return res.status(401).json({ error: 'Your session is invalid or expired. Please log in again.' });
   }
 
-  const user = findUserByEmail(tokenUser.email);
+  let user;
+  try {
+    user = await findUserByEmail(tokenUser.email);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      error: error.status === 503 ? error.message : 'Server error loading your account.',
+    });
+  }
   if (!user) {
     return res.status(404).json({ error: 'Account not found. Please register again.' });
   }
@@ -171,22 +197,38 @@ router.put('/profile', (req, res) => {
     return res.status(400).json({ error: 'Please select valid scheme interests.' });
   }
 
-  const updatedUser = saveUser({
-    email: user.email,
-    name: name.trim(),
-    state,
-    district: district.trim(),
-    phone: phone.trim(),
-    interests,
-    profileCompleted: true,
-    category: user.category || '',
-  });
+  let updatedUser;
+  try {
+    updatedUser = await saveUser({
+      email: user.email,
+      name: name.trim(),
+      state,
+      district: district.trim(),
+      phone: phone.trim(),
+      interests,
+      profileCompleted: true,
+      category: user.category || '',
+    });
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      error: error.status === 503 ? error.message : 'Server error updating your account.',
+    });
+  }
+
+  let sessionToken;
+  try {
+    sessionToken = createSessionToken(updatedUser);
+  } catch (error) {
+    return res.status(error.status || 500).json({
+      error: error.status === 503 ? error.message : 'Server error creating your session.',
+    });
+  }
 
   return res.status(200).json({
     success: true,
     message: 'Your profile has been updated.',
-    user: publicUser(updatedUser),
-    token: createSessionToken(updatedUser),
+    user: publicUser(updatedUser.toObject ? updatedUser.toObject() : updatedUser),
+    token: sessionToken,
   });
 });
 

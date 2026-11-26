@@ -99,7 +99,7 @@ export default function RegisterPage() {
         if (result.status === 409) {
           setErrors({ email: t('auth.duplicateEmail'), form: t('auth.duplicateEmail') });
         } else {
-          setErrors({ form: t('auth.unexpectedError') });
+          setErrors({ form: result.error || t('auth.unexpectedError') });
         }
         setIsLoading(false);
       }

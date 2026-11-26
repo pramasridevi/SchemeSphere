@@ -65,7 +65,10 @@
     "benefit": "মূল সুবিধা", "overview": "প্রকল্পের বিবরণ", "eligibility": "যোগ্যতার শর্ত",
     "documents": "প্রয়োজনীয় নথি", "close": "বন্ধ করুন", "official": "সরকারি পোর্টাল",
     "demo": "প্রদর্শনের জন্য নমুনা তথ্য", "department": "বিভাগ",
-    "centralSector": "কেন্দ্রীয় ক্ষেত্র", "centrallySponsored": "কেন্দ্র-সহায়তাপ্রাপ্ত"
+    "centralSector": "কেন্দ্রীয় ক্ষেত্র", "centrallySponsored": "কেন্দ্র-সহায়তাপ্রাপ্ত",
+    "maximumAssistance": "সর্বোচ্চ সহায়তা", "deadline": "আবেদনের শেষ তারিখ",
+    "conditions": "গুরুত্বপূর্ণ শর্ত", "applicationSteps": "আবেদন করার পদ্ধতি",
+    "sourceChecked": "সূত্র: {{source}} · শেষ যাচাই {{date}}", "documentsCompleted": "{{total}}টির মধ্যে {{completed}}টি নথি চিহ্নিত"
   },
   "assistant": {
     "badge": "স্বাভাবিক ভাষায় সহায়তা", "title": "আপনার সরকারি প্রকল্প সহকারী",
@@ -168,8 +171,21 @@
     "footer": "SchemeSphere নাগরিক ড্যাশবোর্ড", "backPortal": "পাবলিক পোর্টালে ফিরুন",
     "greeting": "নমস্কার, {{name}}!", "active": "সক্রিয়", "notSpecified": "উল্লেখ করা হয়নি",
     "forState": "{{state}}-এর জন্য", "matchesInterests": "আপনার আগ্রহের সঙ্গে মেলে",
-    "profileCompletion": "২টির মধ্যে {{count}}টি প্রোফাইল তথ্য দেওয়া হয়েছে", "notProvided": "দেওয়া হয়নি",
-    "eligibilityNote": "যোগ্যতা প্রকল্পের নিয়মের উপর নির্ভরশীল"
+    "profileCompletion": "১০টির মধ্যে {{count}}টি প্রোফাইল তথ্য পূরণ হয়েছে", "notProvided": "দেওয়া হয়নি",
+    "eligibilityNote": "যোগ্যতা প্রকল্পের নিয়মের উপর নির্ভরশীল",
+    "eligibleSchemes": "নিয়মের সঙ্গে মিল", "favorites": "সংরক্ষিত প্রকল্প", "savedSchemes": "আপনার পছন্দের প্রকল্প",
+    "favoritesOnly": "শুধু পছন্দেরগুলি দেখান", "loadingSchemes": "যাচাইকৃত প্রকল্পের মিল লোড হচ্ছে...",
+    "loadError": "প্রোফাইল বা প্রকল্পের মিল লোড করা যায়নি। আবার চেষ্টা করুন।",
+    "actionError": "এই পরিবর্তন সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।", "noRecommendations": "এখনও যাচাইকৃত প্রকল্পের মিল নেই।"
+  },
+  "eligibility": {
+    "eligible": "আপনার উত্তরের ভিত্তিতে যোগ্য", "potentially_eligible": "সম্ভবত যোগ্য",
+    "not_eligible": "আপনার উত্তরের ভিত্তিতে যোগ্য নন", "allStatuses": "সব যোগ্যতার ফল",
+    "notEligibleTitle": "আপনার উত্তরের সঙ্গে মেলে না এমন প্রকল্প", "missingInformation": "এখনও প্রয়োজন",
+    "ruleBased": "শুধুমাত্র প্রকাশিত মানদণ্ড ও আপনার উত্তরের ভিত্তিতে",
+    "addFavorite": "প্রকল্প সংরক্ষণ করুন", "removeFavorite": "সংরক্ষিত প্রকল্প সরান",
+    "preliminaryNotice": "এটি কেবল প্রাথমিক যাচাই। চূড়ান্ত যোগ্যতা ও অনুমোদনের সিদ্ধান্ত সরকারি কর্তৃপক্ষ নেয়।",
+    "resultExplanation": "এই ফল কীভাবে নির্ধারিত হয়েছে"
   },
   "modal": {
     "welcome": "SchemeSphere-এ আবার স্বাগতম", "profile": "নাগরিক যোগ্যতা প্রোফাইল",
@@ -201,6 +217,21 @@
     "save": "প্রোফাইল সংরক্ষণ", "saving": "প্রোফাইল সংরক্ষণ হচ্ছে...", "continue": "সংরক্ষণ করে এগিয়ে যান",
     "edit": "প্রোফাইল সম্পাদনা", "saved": "প্রোফাইল সফলভাবে সংরক্ষিত হয়েছে।",
     "required": "{{field}} আবশ্যক।", "invalidAge": "১ থেকে ১২০-এর মধ্যে বয়স লিখুন।",
-    "invalidIncome": "সঠিক বার্ষিক পারিবারিক আয় লিখুন।", "familyHelp": "পরিচয় নম্বর বা সংবেদনশীল নথি দেবেন না।"
+    "invalidIncome": "সঠিক বার্ষিক পারিবারিক আয় লিখুন।", "familyHelp": "পরিচয় নম্বর বা সংবেদনশীল নথি দেবেন না।",
+    "interests": "প্রকল্পে আগ্রহ", "schemeQuestions": "প্রকল্প-সম্পর্কিত প্রশ্ন",
+    "answerHelp": "কোনও তথ্য নিশ্চিত না হলে “নিশ্চিত নই” বেছে নিন। SchemeSphere সরকারি নথি দিয়ে উত্তর যাচাই করে না।",
+    "yes": "হ্যাঁ", "no": "না", "unknown": "নিশ্চিত নই",
+    "pmKisanLandholding": "আপনার পরিবার কি PM-KISAN-এর জমির মালিকানার শর্ত পূরণ করে?",
+    "pmKisanExclusion": "PM-KISAN-এর বর্জনের শর্ত কি আপনার পরিবারের ক্ষেত্রে প্রযোজ্য?",
+    "pmSvanidhiVendor": "স্থানীয় নিয়ম অনুযায়ী আপনি কি পথবিক্রেতা?",
+    "pmSvanidhiNotified": "আপনার রাজ্য বা কেন্দ্রশাসিত অঞ্চল কি Street Vendors Act অনুযায়ী PM SVANidhi বিজ্ঞপ্তি দিয়েছে?",
+    "pmSvanidhiProof": "কোন বিক্রেতা নথি বা আবেদন পদ্ধতি প্রযোজ্য?",
+    "certificate": "বিক্রয় সনদ", "identityCard": "বিক্রেতার পরিচয়পত্র",
+    "letterOfRecommendation": "সুপারিশপত্র (LoR) পদ্ধতি", "none": "নেই / এখনও উপলব্ধ নয়",
+    "genderFemale": "মহিলা", "genderMale": "পুরুষ", "genderNonBinary": "নন-বাইনারি", "genderPreferNotToSay": "বলতে অনিচ্ছুক",
+    "categoryGeneral": "সাধারণ", "categoryOBC": "OBC", "categorySC": "SC", "categoryST": "ST",
+    "educationNone": "প্রথাগত শিক্ষা নেই", "educationPrimary": "প্রাথমিক", "educationSecondary": "মাধ্যমিক",
+    "educationHigherSecondary": "উচ্চ মাধ্যমিক", "educationDiploma": "ডিপ্লোমা",
+    "educationUndergraduate": "স্নাতক", "educationPostgraduate": "স্নাতকোত্তর", "educationOther": "অন্যান্য"
   }
 }

@@ -2,6 +2,9 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import authRoutes from './routes/auth.js';
 import { getUsers, saveUsers, findUserByEmail } from './data/db.js';
+import { officialSchemeCatalog } from './data/schemeCatalog.js';
+import { groupSchemeMatches, matchSchemeToProfile } from './services/schemeMatching.js';
+import { validateProfile } from './utils/profileValidation.js';
 
 function dispatch(method, url, body = {}, headers = {}) {
   return new Promise((resolve) => {
@@ -66,6 +69,101 @@ async function runTests() {
   }
 
   try {
+    const completeProfile = {
+      occupation: 'Farmer',
+      interests: ['Agriculture'],
+      schemeAnswers: {
+        pmKisanLandholding: 'yes',
+        pmKisanExclusion: 'no',
+        pmSvanidhiStreetVendor: 'no',
+        pmSvanidhiNotifiedArea: 'unknown',
+        pmSvanidhiVendorProof: 'unknown',
+      },
+    };
+    const kisanMatch = matchSchemeToProfile(officialSchemeCatalog[0], {
+      ...completeProfile,
+      favoriteSchemeIds: ['pm-kisan'],
+      documentChecklist: { 'pm-kisan': ['Aadhaar details for e-KYC'] },
+    });
+    assert(kisanMatch.eligibilityStatus === 'eligible', 'PM-KISAN is eligible only when required answers satisfy its rules');
+    assert(kisanMatch.isFavorite === true, 'Scheme matching includes persisted favorite state');
+    assert(
+      kisanMatch.completedDocuments[0] === 'Aadhaar details for e-KYC',
+      'Scheme matching includes the saved document checklist',
+    );
+
+    const missingAnswerMatch = matchSchemeToProfile(officialSchemeCatalog[0], {
+      ...completeProfile,
+      schemeAnswers: { pmKisanLandholding: 'unknown', pmKisanExclusion: 'no' },
+    });
+    assert(
+      missingAnswerMatch.eligibilityStatus === 'potentially_eligible'
+      && missingAnswerMatch.missingInformation.length === 1,
+      'Unknown eligibility answers produce a potentially eligible result and missing information'
+    );
+
+    const failedRuleMatch = matchSchemeToProfile(officialSchemeCatalog[0], {
+      ...completeProfile,
+      schemeAnswers: { ...completeProfile.schemeAnswers, pmKisanLandholding: 'no' },
+    });
+    assert(
+      failedRuleMatch.eligibilityStatus === 'not_eligible'
+      && failedRuleMatch.ineligibilityReasons.length === 1,
+      'A known failed eligibility rule produces a not-eligible result'
+    );
+    assert(
+      failedRuleMatch.recommendationReason === failedRuleMatch.ineligibilityReasons.join(' '),
+      'Not-eligible results explain the failed rule instead of showing a relevance message',
+    );
+
+    const svanidhiMatch = matchSchemeToProfile(officialSchemeCatalog[1], {
+      occupation: 'Street vendor',
+      schemeAnswers: {
+        pmSvanidhiStreetVendor: 'yes',
+        pmSvanidhiNotifiedArea: 'yes',
+        pmSvanidhiVendorProof: 'certificate',
+      },
+    });
+    assert(
+      svanidhiMatch.eligibilityStatus === 'eligible',
+      'PM SVANidhi requires vendor, notified-area, and acceptable documentation answers',
+    );
+
+    const matchingGroups = groupSchemeMatches(
+      [...officialSchemeCatalog, officialSchemeCatalog[0]],
+      completeProfile,
+    );
+    assert(
+      matchingGroups.recommendations.length + matchingGroups.notEligible.length === 2,
+      'Scheme recommendation output deduplicates repeated scheme records'
+    );
+    assert(
+      matchingGroups.eligible[0]?.schemeId === 'pm-kisan'
+      && matchingGroups.notEligible[0]?.schemeId === 'pm-svanidhi',
+      'Recommendations and not-eligible schemes are grouped by their rule results'
+    );
+
+    const validProfile = validateProfile({
+      fullName: 'Test Citizen', age: 30, gender: 'Prefer not to say', state: 'Maharashtra',
+      district: 'Pune', occupation: 'Farmer', annualIncome: 200000, category: 'General',
+      education: 'Secondary', familyDetails: 'Two adults', interests: ['Agriculture'],
+      schemeAnswers: completeProfile.schemeAnswers,
+    });
+    assert(Object.keys(validProfile.errors).length === 0, 'Valid scheme answers and interests pass profile validation');
+    const missingIncome = validateProfile({
+      fullName: 'Test Citizen', age: 30, gender: 'Prefer not to say', state: 'Maharashtra',
+      district: 'Pune', occupation: 'Farmer', annualIncome: '', category: 'General',
+      education: 'Secondary', familyDetails: 'Two adults',
+    });
+    assert(Boolean(missingIncome.errors.annualIncome), 'Blank annual family income is rejected');
+    const invalidAnswers = validateProfile({
+      fullName: 'Test Citizen', age: 30, gender: 'Prefer not to say', state: 'Maharashtra',
+      district: 'Pune', occupation: 'Farmer', annualIncome: 200000, category: 'General',
+      education: 'Secondary', familyDetails: 'Two adults',
+      schemeAnswers: { pmKisanLandholding: 'maybe' },
+    });
+    assert(Boolean(invalidAnswers.errors['schemeAnswers.pmKisanLandholding']), 'Unknown enum answers are rejected by profile validation');
+
     const email = 'citizen@example.com';
     const password = 'SecurePassword123!';
 
@@ -165,6 +263,23 @@ async function runTests() {
       'State, district, optional phone, and interests are persisted'
     );
     assert(!Object.hasOwn(updatedUser, 'aadhaar'), 'Identity document details are not saved');
+
+    const originalVercel = process.env.VERCEL;
+    process.env.VERCEL = '1';
+    const missingProductionDatabase = await dispatch('POST', '/register', {
+      name: 'Serverless Citizen',
+      email: 'serverless@example.com',
+      password,
+    });
+    if (originalVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = originalVercel;
+    }
+    assert(
+      missingProductionDatabase.status === 503,
+      'Serverless registration requires persistent MongoDB instead of the local JSON store'
+    );
 
     const oldOtpRoute = await dispatch('POST', '/send-login-otp', { email, password });
     assert(oldOtpRoute.status === 404, 'OTP authentication endpoints are removed');

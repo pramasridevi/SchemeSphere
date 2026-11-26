@@ -58,7 +58,8 @@ export default function AIAssistant({ onOpenChatModal }) {
             ? result.answer
             : result.code === 'AI_NOT_CONFIGURED'
               ? t('assistant.notConfigured')
-              : t('assistant.error'),
+              : result.error || t('assistant.error'),
+          sources: result.success ? result.sources || [] : [],
         },
       ]);
     } finally {
@@ -227,6 +228,21 @@ export default function AIAssistant({ onOpenChatModal }) {
                       <div className="whitespace-pre-line">
                         {msg.text}
                       </div>
+                      {msg.sources?.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2 border-t border-slate-100 pt-2">
+                          {msg.sources.map((source) => (
+                            <a
+                              key={source.url}
+                              href={source.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[11px] font-semibold text-teal-700 underline"
+                            >
+                              {source.label} ({source.lastVerified})
+                            </a>
+                          ))}
+                        </div>
+                      )}
                       <div
                         className={`text-[10px] mt-1.5 text-right ${
                           msg.role === 'user' ? 'text-slate-400' : 'text-slate-400'

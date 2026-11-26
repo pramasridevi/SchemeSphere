@@ -13,9 +13,37 @@ const PROFILE_ENUMS = {
   category: ['General', 'OBC', 'SC', 'ST'],
   education: ['No formal education', 'Primary', 'Secondary', 'Higher secondary', 'Diploma', 'Undergraduate', 'Postgraduate', 'Other'],
 };
+const PROFILE_INTERESTS = [
+  'Agriculture', 'Education', 'Healthcare', 'Employment', 'Women Empowerment',
+  'Housing', 'Financial Assistance', 'Social Welfare',
+];
+const SCHEME_ANSWER_OPTIONS = {
+  pmKisanLandholding: ['yes', 'no', 'unknown'],
+  pmKisanExclusion: ['yes', 'no', 'unknown'],
+  pmSvanidhiStreetVendor: ['yes', 'no', 'unknown'],
+  pmSvanidhiNotifiedArea: ['yes', 'no', 'unknown'],
+  pmSvanidhiVendorProof: ['certificate', 'identity-card', 'letter-of-recommendation', 'none', 'unknown'],
+};
 
 export function validateProfile(input) {
   const errors = {};
+  const rawIncome = input.annualIncome;
+  const annualIncome = (typeof rawIncome === 'number'
+    || (typeof rawIncome === 'string' && rawIncome.trim() !== ''))
+    ? Number(rawIncome)
+    : Number.NaN;
+  const rawAnswers = input.schemeAnswers && typeof input.schemeAnswers === 'object' && !Array.isArray(input.schemeAnswers)
+    ? input.schemeAnswers
+    : {};
+  const schemeAnswers = {};
+  for (const [key, values] of Object.entries(SCHEME_ANSWER_OPTIONS)) {
+    const value = rawAnswers[key] ?? 'unknown';
+    if (!values.includes(value)) {
+      errors[`schemeAnswers.${key}`] = 'Select a valid answer.';
+    }
+    schemeAnswers[key] = values.includes(value) ? value : 'unknown';
+  }
+  const interests = Array.isArray(input.interests) ? input.interests : [];
   const profile = {
     fullName: typeof input.fullName === 'string' ? input.fullName.trim() : '',
     age: Number(input.age),
@@ -23,10 +51,12 @@ export function validateProfile(input) {
     state: input.state,
     district: typeof input.district === 'string' ? input.district.trim() : '',
     occupation: typeof input.occupation === 'string' ? input.occupation.trim() : '',
-    annualIncome: Number(input.annualIncome),
+    annualIncome,
     category: input.category,
     education: input.education,
     familyDetails: typeof input.familyDetails === 'string' ? input.familyDetails.trim() : '',
+    interests,
+    schemeAnswers,
   };
 
   if (!profile.fullName || profile.fullName.length > 100) {
@@ -58,6 +88,14 @@ export function validateProfile(input) {
   }
   if (!profile.familyDetails || profile.familyDetails.length > 1000) {
     errors.familyDetails = 'Describe your household (up to 1,000 characters).';
+  }
+  if (
+    (input.interests !== undefined && !Array.isArray(input.interests))
+    ||
+    interests.some((interest) => !PROFILE_INTERESTS.includes(interest))
+    || new Set(interests).size !== interests.length
+  ) {
+    errors.interests = 'Select valid scheme interests.';
   }
 
   return { errors, profile };

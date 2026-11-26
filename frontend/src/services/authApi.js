@@ -4,10 +4,24 @@
  * Provides integration functions for direct email/password registration and login.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = configuredApiBaseUrl
+  ? configuredApiBaseUrl.replace(/\/+$/, '')
+  : import.meta.env.DEV
+    ? '/api'
+    : '';
 
 // Helper to make backend requests with robust error unpacking
 export async function apiRequest(endpoint, payload, { method = 'POST', token } = {}) {
+  if (!API_BASE_URL) {
+    return {
+      success: false,
+      status: 0,
+      backendConnected: false,
+      error: 'The authentication API URL is not configured. Set VITE_API_BASE_URL in the frontend deployment to your backend URL ending in /api, then redeploy.',
+    };
+  }
+
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method,
@@ -19,28 +33,19 @@ export async function apiRequest(endpoint, payload, { method = 'POST', token } =
     });
 
     const text = await response.text();
-    let data = {};
+    let data;
     try {
       data = JSON.parse(text);
     } catch {
-      if (text.includes('ECONNREFUSED') || response.status === 500 || response.status === 502 || response.status === 504) {
-        return {
-          success: false,
-          status: 503,
-          backendConnected: false,
-          error: 'Backend authentication server is not running on port 5000. Please start it using "npm start" inside the backend folder.',
-        };
-      }
-      data = { error: 'Invalid response from authentication server.' };
+      data = {
+        error: response.status === 404
+          ? 'The backend returned 404. Check that VITE_API_BASE_URL points to the backend API and that its Vercel API function is deployed.'
+          : `The backend returned an invalid response (HTTP ${response.status}).`,
+      };
     }
 
-    if (data.code === 'ECONNREFUSED' || (data.message && data.message.includes('ECONNREFUSED'))) {
-      return {
-        success: false,
-        status: 503,
-        backendConnected: false,
-        error: 'Backend authentication server is not running on port 5000. Please start it using "npm start" inside the backend folder.',
-      };
+    if (response.status === 404 && !data.notRegistered) {
+      data.error = 'The backend API returned 404. Confirm VITE_API_BASE_URL ends in /api and the backend Vercel API function is deployed.';
     }
 
     return {
@@ -54,7 +59,7 @@ export async function apiRequest(endpoint, payload, { method = 'POST', token } =
       success: false,
       status: 503,
       backendConnected: false,
-      error: `Backend authentication server is offline or unreachable at ${API_BASE_URL}. Please ensure the backend server is running on port 5000 (cd backend; npm start).`,
+      error: `Could not reach the backend at ${API_BASE_URL}. Check the backend deployment, VITE_API_BASE_URL, and the backend's allowed frontend origins (CLIENT_URL/CORS_ORIGINS).`,
       details: err.message,
     };
   }

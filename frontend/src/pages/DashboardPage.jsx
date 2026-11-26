@@ -7,26 +7,25 @@ import {
   User, 
   MapPin, 
   CheckCircle2, 
-  Clock, 
-  Building2, 
   Tag, 
   ArrowRight,
   ShieldCheck,
-  Award,
   Sparkles,
   SlidersHorizontal,
   RefreshCw,
   Search,
-  Phone,
-  Save,
   Pencil,
-  X,
-  Check,
   Heart
 } from 'lucide-react';
-import { sampleSchemes } from '../data/schemesData';
 import SchemeModal from '../components/SchemeModal';
-import { updateProfile } from '../services/authApi';
+import EligibilityProfileForm from '../components/EligibilityProfileForm';
+import {
+  getCitizenProfile,
+  getSchemeMatches,
+  saveCitizenProfile,
+  setSchemeFavorite,
+  updateSchemeChecklist,
+} from '../services/schemeApi';
 import LanguagePicker from '../components/LanguagePicker';
 
 const profileStates = [
@@ -39,26 +38,31 @@ const profileStates = [
   'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
 ];
 
-const profileInterests = [
-  'Agriculture',
-  'Education',
-  'Healthcare',
-  'Employment',
-  'Women Empowerment',
-  'Housing',
-  'Financial Assistance',
-  'Social Welfare',
-];
-const interestTranslationKeys = {
-  Agriculture: 'agriculture',
-  Education: 'education',
-  Healthcare: 'healthcare',
-  Employment: 'employment',
-  'Women Empowerment': 'women',
-  Housing: 'housing',
-  'Financial Assistance': 'financial',
-  'Social Welfare': 'social',
+const emptyMatchGroups = { recommendations: [], eligible: [], potentiallyEligible: [], notEligible: [] };
+const emptySchemeAnswers = {
+  pmKisanLandholding: 'unknown',
+  pmKisanExclusion: 'unknown',
+  pmSvanidhiStreetVendor: 'unknown',
+  pmSvanidhiNotifiedArea: 'unknown',
+  pmSvanidhiVendorProof: 'unknown',
 };
+
+function toProfileDraft(profile, user) {
+  return {
+    fullName: profile?.fullName || user?.name || '',
+    age: profile?.age ? String(profile.age) : '',
+    gender: profile?.gender || '',
+    state: profile?.state || user?.state || '',
+    district: profile?.district || user?.district || '',
+    occupation: profile?.occupation || '',
+    annualIncome: profile?.annualIncome === undefined ? '' : String(profile.annualIncome),
+    category: profile?.category || user?.category || '',
+    education: profile?.education || '',
+    familyDetails: profile?.familyDetails || '',
+    interests: Array.isArray(profile?.interests) ? profile.interests : [],
+    schemeAnswers: { ...emptySchemeAnswers, ...(profile?.schemeAnswers || {}) },
+  };
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -72,31 +76,69 @@ export default function DashboardPage() {
     }
   });
   const [selectedScheme, setSelectedScheme] = useState(null);
-  const [profileDraft, setProfileDraft] = useState(() => ({
-    name: currentUser?.name || '',
-    state: currentUser?.state || '',
-    district: currentUser?.district || '',
-    phone: currentUser?.phone || '',
-    interests: Array.isArray(currentUser?.interests) ? currentUser.interests : [],
-  }));
+  const [citizenProfile, setCitizenProfile] = useState(null);
+  const [matchGroups, setMatchGroups] = useState(emptyMatchGroups);
+  const [profileDraft, setProfileDraft] = useState(() => toProfileDraft(null, currentUser));
   const [profileError, setProfileError] = useState('');
   const [profileMessage, setProfileMessage] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(() => !currentUser?.profileCompleted);
+  const [isLoadingSchemes, setIsLoadingSchemes] = useState(true);
+  const [schemeError, setSchemeError] = useState('');
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
 
-  // Live Interactive Profile Filter for AI Eligibility Matcher
-  const [selectedOccupation, setSelectedOccupation] = useState('All');
-  const [selectedIncome, setSelectedIncome] = useState('All');
+  const [selectedStatus, setSelectedStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!currentUser) {
       navigate('/login');
+      return undefined;
     }
-  }, [currentUser, navigate]);
+
+    let active = true;
+    async function loadProfileAndMatches() {
+      setIsLoadingSchemes(true);
+      setSchemeError('');
+      const profileResult = await getCitizenProfile();
+      if (!active) return;
+      if (!profileResult.success) {
+        setSchemeError(profileResult.error || t('dashboard.loadError'));
+        setIsLoadingSchemes(false);
+        return;
+      }
+
+      const profile = profileResult.profile;
+      setCitizenProfile(profile);
+      setProfileDraft(toProfileDraft(profile, currentUser));
+      setIsEditingProfile(!profile);
+      if (!profile) {
+        setMatchGroups(emptyMatchGroups);
+        setIsLoadingSchemes(false);
+        return;
+      }
+
+      const matchesResult = await getSchemeMatches();
+      if (!active) return;
+      if (matchesResult.success) {
+        setMatchGroups(matchesResult);
+      } else {
+        setSchemeError(matchesResult.error || t('dashboard.loadError'));
+      }
+      setIsLoadingSchemes(false);
+    }
+
+    loadProfileAndMatches().catch(() => {
+      if (!active) return;
+      setSchemeError(t('dashboard.loadError'));
+      setIsLoadingSchemes(false);
+    });
+    return () => { active = false; };
+  }, [currentUser, navigate, t]);
 
   const handleLogout = () => {
     localStorage.removeItem('schemeSphereUser');
+    localStorage.removeItem('schemeSphereToken');
     setCurrentUser(null);
     navigate('/login');
   };
@@ -107,48 +149,52 @@ export default function DashboardPage() {
     setProfileMessage('');
     setIsSavingProfile(true);
 
-    const result = await updateProfile(profileDraft);
-    if (result.success && result.user) {
-      setCurrentUser(result.user);
-      setProfileDraft({
-        name: result.user.name || '',
-        state: result.user.state || '',
-        district: result.user.district || '',
-        phone: result.user.phone || '',
-        interests: result.user.interests || [],
-      });
+    const result = await saveCitizenProfile(profileDraft);
+    if (result.success && result.profile) {
+      const profile = result.profile;
+      setCitizenProfile(profile);
+      setProfileDraft(toProfileDraft(profile, currentUser));
+      const updatedUser = {
+        ...currentUser,
+        name: profile.fullName,
+        state: profile.state,
+        category: profile.category,
+        profileCompleted: true,
+      };
+      setCurrentUser(updatedUser);
+      localStorage.setItem('schemeSphereUser', JSON.stringify(updatedUser));
       setProfileMessage(t('dashboard.saved'));
       setIsEditingProfile(false);
+      setSchemeError('');
+      setIsLoadingSchemes(true);
+      const matchesResult = await getSchemeMatches();
+      if (matchesResult.success) {
+        setMatchGroups(matchesResult);
+      } else {
+        setSchemeError(matchesResult.error || t('dashboard.loadError'));
+      }
+      setIsLoadingSchemes(false);
     } else {
-      setProfileError(t('dashboard.saveError'));
+      setProfileError(result.error || t('dashboard.saveError'));
+      if (result.fieldErrors) {
+        setProfileError(`${result.error || t('dashboard.saveError')} ${Object.values(result.fieldErrors).join(' ')}`);
+      }
     }
     setIsSavingProfile(false);
   };
 
   const handleProfileEdit = () => {
-    setProfileDraft({
-      name: currentUser.name || '',
-      state: currentUser.state || '',
-      district: currentUser.district || '',
-      phone: currentUser.phone || '',
-      interests: Array.isArray(currentUser.interests) ? currentUser.interests : [],
-    });
+    setProfileDraft(toProfileDraft(citizenProfile, currentUser));
     setProfileError('');
     setProfileMessage('');
     setIsEditingProfile(true);
   };
 
   const handleProfileCancel = () => {
-    setProfileDraft({
-      name: currentUser.name || '',
-      state: currentUser.state || '',
-      district: currentUser.district || '',
-      phone: currentUser.phone || '',
-      interests: Array.isArray(currentUser.interests) ? currentUser.interests : [],
-    });
+    setProfileDraft(toProfileDraft(citizenProfile, currentUser));
     setProfileError('');
     setProfileMessage('');
-    setIsEditingProfile(false);
+    setIsEditingProfile(!citizenProfile);
   };
 
   const handleProfileEditClick = () => {
@@ -157,37 +203,126 @@ export default function DashboardPage() {
       return;
     }
 
-    document.getElementById('profileState')?.focus();
+    document.getElementById('eligibilityState')?.focus();
   };
 
   if (!currentUser) return null;
 
-  const isPersonalizedMatch = (scheme) => (
-    (profileDraft.interests.length > 0 && profileDraft.interests.includes(scheme.category))
-    || (profileDraft.state && scheme.state === profileDraft.state)
-  );
   const profileCompletion = [
-    Boolean(currentUser.state),
-    Boolean(currentUser.interests?.length),
+    Boolean(citizenProfile?.fullName),
+    Boolean(citizenProfile?.age),
+    Boolean(citizenProfile?.gender),
+    Boolean(citizenProfile?.state),
+    Boolean(citizenProfile?.district),
+    Boolean(citizenProfile?.occupation),
+    citizenProfile?.annualIncome !== undefined,
+    Boolean(citizenProfile?.category),
+    Boolean(citizenProfile?.education),
+    Boolean(citizenProfile?.familyDetails),
   ].filter(Boolean).length;
+  const allMatches = [...(matchGroups.recommendations || []), ...(matchGroups.notEligible || [])];
+  const filteredMatches = allMatches.filter((scheme) => {
+    const matchesSearch = [scheme.name, scheme.category, scheme.benefit, scheme.description]
+      .some((value) => value?.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesStatus = selectedStatus === 'all' || scheme.eligibilityStatus === selectedStatus;
+    return matchesSearch && matchesStatus && (!showFavoritesOnly || scheme.isFavorite);
+  });
+  const recommendedMatches = filteredMatches.filter((scheme) => scheme.eligibilityStatus !== 'not_eligible');
+  const notEligibleMatches = filteredMatches.filter((scheme) => scheme.eligibilityStatus === 'not_eligible');
+  const displayName = citizenProfile?.fullName || currentUser.name;
 
-  // Keep the full set of schemes visible and rank preference matches first.
-  const matchedSchemes = sampleSchemes.filter((scheme) => {
-    let matchesOcc = true;
-    if (selectedOccupation === 'Farmer') {
-      matchesOcc = scheme.category === 'Agriculture' || scheme.name.includes('Kisan');
-    } else if (selectedOccupation === 'Student') {
-      matchesOcc = scheme.category === 'Education';
-    } else if (selectedOccupation === 'Entrepreneur') {
-      matchesOcc = scheme.category === 'Employment' || scheme.category === 'Financial Assistance';
+  const updateMatchState = (schemeId, patch) => {
+    const updateList = (items) => items.map((item) => item.schemeId === schemeId ? { ...item, ...patch } : item);
+    setSelectedScheme((previous) => (
+      previous?.schemeId === schemeId ? { ...previous, ...patch } : previous
+    ));
+    setMatchGroups((previous) => ({
+      ...previous,
+      recommendations: updateList(previous.recommendations || []),
+      eligible: updateList(previous.eligible || []),
+      potentiallyEligible: updateList(previous.potentiallyEligible || []),
+      notEligible: updateList(previous.notEligible || []),
+    }));
+  };
+
+  const handleFavorite = async (scheme) => {
+    const result = await setSchemeFavorite(scheme.schemeId, !scheme.isFavorite);
+    if (!result.success) {
+      setSchemeError(result.error || t('dashboard.actionError'));
+      return;
     }
+    updateMatchState(scheme.schemeId, { isFavorite: result.favoriteSchemeIds.includes(scheme.schemeId) });
+  };
 
-    const matchesSearch = scheme.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          scheme.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          scheme.benefit.toLowerCase().includes(searchQuery.toLowerCase());
+  const handleChecklistChange = async (scheme, completedDocuments) => {
+    const result = await updateSchemeChecklist(scheme.schemeId, completedDocuments);
+    if (!result.success) {
+      setSchemeError(result.error || t('dashboard.actionError'));
+      return;
+    }
+    updateMatchState(scheme.schemeId, { completedDocuments: result.completedDocuments });
+  };
 
-    return matchesOcc && matchesSearch;
-  }).sort((a, b) => Number(isPersonalizedMatch(b)) - Number(isPersonalizedMatch(a)));
+  const renderSchemeCard = (scheme) => (
+    <div key={scheme.schemeId} className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+      <div>
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-bold border border-teal-200">
+              <Tag className="w-3 h-3" />
+              {t(`categories.${scheme.category === 'Financial Assistance' ? 'financial' : scheme.category.toLowerCase()}`)}
+            </span>
+            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+              scheme.eligibilityStatus === 'eligible' ? 'bg-emerald-50 text-emerald-800'
+                : scheme.eligibilityStatus === 'not_eligible' ? 'bg-rose-50 text-rose-800'
+                  : 'bg-amber-50 text-amber-800'
+            }`}>
+              {t(`eligibility.${scheme.eligibilityStatus}`)}
+            </span>
+          </div>
+          <button type="button" onClick={() => handleFavorite(scheme)} aria-label={t(scheme.isFavorite ? 'eligibility.removeFavorite' : 'eligibility.addFavorite')} className="rounded-lg p-2 text-rose-600 hover:bg-rose-50">
+            <Heart className={`h-4 w-4 ${scheme.isFavorite ? 'fill-current' : ''}`} />
+          </button>
+        </div>
+        <h3 className="text-base font-bold text-slate-900 mb-2">{scheme.name}</h3>
+        <p className="my-2.5 p-2 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-900 text-xs font-semibold">{scheme.benefit}</p>
+        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-3">{scheme.description}</p>
+        <p className="text-xs text-slate-700">
+          {scheme.ineligibilityReasons?.length
+            ? scheme.ineligibilityReasons.join(' ')
+            : scheme.recommendationReason}
+        </p>
+        {scheme.missingInformation?.length > 0 && (
+          <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="font-bold">{t('eligibility.missingInformation')}</p>
+            <ul className="mt-1 list-disc pl-4">
+              {scheme.missingInformation.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+      <div className="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+        <button onClick={() => setSelectedScheme(scheme)} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-teal-700 rounded-lg transition-colors">
+          <span>{t('dashboard.view')}</span>
+          <ArrowRight className="w-3 h-3 text-teal-300" />
+        </button>
+      </div>
+    </div>
+  );
+  const formattedIncome = citizenProfile
+    ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(citizenProfile.annualIncome)
+    : '';
+  const profileDetails = citizenProfile ? [
+    [t('profileForm.fullName'), citizenProfile.fullName],
+    [t('profileForm.age'), citizenProfile.age],
+    [t('profileForm.gender'), citizenProfile.gender],
+    [t('profileForm.state'), citizenProfile.state],
+    [t('profileForm.district'), citizenProfile.district],
+    [t('profileForm.occupation'), citizenProfile.occupation],
+    [t('profileForm.annualIncome'), formattedIncome],
+    [t('profileForm.category'), citizenProfile.category],
+    [t('profileForm.education'), citizenProfile.education],
+  ] : [];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-teal-500 selection:text-white">
@@ -229,7 +364,7 @@ export default function DashboardPage() {
                 <User className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-bold text-slate-800 max-w-[120px] truncate">
-                {currentUser.name}
+                {displayName}
               </span>
             </div>
 
@@ -261,7 +396,7 @@ export default function DashboardPage() {
                 <span>{t('dashboard.finder')}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-                {t('dashboard.greeting', { name: currentUser.name })}
+                {t('dashboard.greeting', { name: displayName })}
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
                 {t('dashboard.allIndia')}
@@ -269,18 +404,25 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/#ai-assistant"
+                className="inline-flex items-center gap-2 rounded-xl border border-teal-300/40 bg-teal-500/15 px-4 py-2 text-sm font-bold text-teal-100 hover:bg-teal-500/25"
+              >
+                <Sparkles className="h-4 w-4" />
+                {t('assistant.start')}
+              </Link>
               <div className="px-4 py-2 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-left">
                 <span className="text-[10px] text-teal-300 uppercase tracking-wider block font-semibold">{t('dashboard.state')}</span>
                 <span className="text-sm font-bold text-white flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3.5 h-3.5 text-teal-400" />
-                  {currentUser.state || t('dashboard.selectState')}
+                  {citizenProfile?.state || t('dashboard.selectState')}
                 </span>
               </div>
 
               <div className="px-4 py-2 rounded-2xl bg-white/10 backdrop-blur-md border border-white/10 text-left">
                 <span className="text-[10px] text-teal-300 uppercase tracking-wider block font-semibold">{t('dashboard.category')}</span>
                 <span className="text-sm font-bold text-white block mt-0.5">
-                  {currentUser.category || t('dashboard.notSpecified')}
+                  {citizenProfile?.category || t('dashboard.notSpecified')}
                 </span>
               </div>
             </div>
@@ -295,26 +437,26 @@ export default function DashboardPage() {
               <span>{t('dashboard.schemesShown')}</span>
               <span className="w-2 h-2 rounded-full bg-teal-500"></span>
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{matchedSchemes.length} {t('dashboard.active')}</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{allMatches.length}</div>
             <p className="text-[11px] text-teal-700 font-medium mt-1">{t('dashboard.filtersHint')}</p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-              <span>{t('dashboard.estimatedBenefits')}</span>
-              <Award className="w-4 h-4 text-emerald-600" />
+              <span>{t('dashboard.eligibleSchemes')}</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">₹11,000+</div>
-            <p className="text-[11px] text-slate-500 mt-1">{t('dashboard.benefitsHint')}</p>
+            <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{matchGroups.eligible?.length || 0}</div>
+            <p className="text-[11px] text-slate-500 mt-1">{t('eligibility.ruleBased')}</p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2">
-              <span>{t('dashboard.applications')}</span>
-              <Clock className="w-4 h-4 text-blue-600" />
+              <span>{t('dashboard.favorites')}</span>
+              <Heart className="w-4 h-4 text-rose-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{t('dashboard.noApplications')}</div>
-            <p className="text-[11px] text-blue-700 font-medium mt-1">PM-KISAN</p>
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{allMatches.filter((scheme) => scheme.isFavorite).length}</div>
+            <p className="text-[11px] text-rose-700 font-medium mt-1">{t('dashboard.savedSchemes')}</p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
@@ -322,7 +464,7 @@ export default function DashboardPage() {
               <span>{t('dashboard.personalization')}</span>
               <CheckCircle2 className="w-4 h-4 text-teal-600" />
             </div>
-            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{profileCompletion} / 2</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{profileCompletion} / 10</div>
             <p className="text-[11px] text-teal-700 font-medium mt-1">{t('dashboard.completeProfile')}</p>
           </div>
 
@@ -343,9 +485,9 @@ export default function DashboardPage() {
 
             <button
               onClick={() => {
-                setSelectedOccupation('All');
-                setSelectedIncome('All');
                 setSearchQuery('');
+                setSelectedStatus('all');
+                setShowFavoritesOnly(false);
               }}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto"
             >
@@ -367,34 +509,24 @@ export default function DashboardPage() {
               />
             </div>
 
-            {/* Occupation Filter */}
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-slate-400 shrink-0" />
               <select
-                value={selectedOccupation}
-                onChange={(e) => setSelectedOccupation(e.target.value)}
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
                 className="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-slate-700"
               >
-                <option value="All">{t('dashboard.allOccupations')}</option>
-                <option value="Farmer">{t('dashboard.farmer')}</option>
-                <option value="Student">{t('dashboard.student')}</option>
-                <option value="Entrepreneur">{t('dashboard.entrepreneur')}</option>
+                <option value="all">{t('eligibility.allStatuses')}</option>
+                <option value="eligible">{t('eligibility.eligible')}</option>
+                <option value="potentially_eligible">{t('eligibility.potentially_eligible')}</option>
+                <option value="not_eligible">{t('eligibility.not_eligible')}</option>
               </select>
             </div>
 
-            {/* Annual Income Filter */}
-            <div>
-              <select
-                value={selectedIncome}
-                onChange={(e) => setSelectedIncome(e.target.value)}
-                className="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-slate-700"
-              >
-                <option value="All">{t('dashboard.incomeAny')}</option>
-                <option value="Below1L">{t('dashboard.below1L')}</option>
-                <option value="1L-2.5L">{t('dashboard.income1to25')}</option>
-                <option value="2.5L-5L">{t('dashboard.income25to5')}</option>
-              </select>
-            </div>
+            <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">
+              <input type="checkbox" checked={showFavoritesOnly} onChange={(event) => setShowFavoritesOnly(event.target.checked)} />
+              {t('dashboard.favoritesOnly')}
+            </label>
           </div>
         </div>
 
@@ -403,7 +535,7 @@ export default function DashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                {t('dashboard.governmentSchemes', { count: matchedSchemes.length })}
+                {t('dashboard.governmentSchemes', { count: filteredMatches.length })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t('dashboard.allIndia')}
@@ -419,78 +551,30 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {matchedSchemes.map((scheme) => (
-              <div
-                key={scheme.id}
-                className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
-                  isPersonalizedMatch(scheme) ? 'border-teal-400 ring-1 ring-teal-100' : 'border-slate-200/90'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 text-[11px] font-bold border border-teal-200">
-                      <Tag className="w-3 h-3 text-teal-600" />
-                      {t(`categories.${scheme.category === 'Financial Assistance' ? 'financial' : scheme.category.toLowerCase()}`)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                      <Building2 className="w-3 h-3" />
-                      {t(`scheme.${scheme.level === 'Central Sector' ? 'centralSector' : 'centrallySponsored'}`)}
-                    </span>
-                  </div>
-
-                  {isPersonalizedMatch(scheme) && (
-                    <span className="inline-flex items-center gap-1 mb-2 px-2 py-1 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold">
-                      <Check className="w-3 h-3" />
-                      {scheme.state === profileDraft.state
-                        ? t('dashboard.forState', { state: profileDraft.state })
-                        : t('dashboard.matchesInterests')}
-                    </span>
-                  )}
-
-                  <h3 className="text-base font-bold text-slate-900 mb-2">
-                    {scheme.name}
-                  </h3>
-
-                  <div className="my-2.5 p-2 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-900 text-xs font-semibold">
-                    {scheme.benefit}
-                  </div>
-
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
-                    {scheme.description}
-                  </p>
+          {schemeError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{schemeError}</p>}
+          {isLoadingSchemes ? (
+            <p className="py-8 text-center text-sm text-slate-500">{t('dashboard.loadingSchemes')}</p>
+          ) : (
+            <>
+              {recommendedMatches.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {recommendedMatches.map(renderSchemeCard)}
                 </div>
+              )}
+              {notEligibleMatches.length > 0 && (
+                <section className="space-y-3">
+                  <h3 className="text-base font-bold text-slate-800">{t('eligibility.notEligibleTitle')}</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {notEligibleMatches.map(renderSchemeCard)}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-                    {t('dashboard.eligibilityNote')}
-                  </span>
-
-                  <button
-                    onClick={() => setSelectedScheme(scheme)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-slate-900 hover:bg-teal-700 rounded-lg transition-colors"
-                  >
-                    <span>{t('dashboard.view')}</span>
-                    <ArrowRight className="w-3 h-3 text-teal-300" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {matchedSchemes.length === 0 && (
+          {!isLoadingSchemes && filteredMatches.length === 0 && (
             <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
-              <p className="text-sm font-semibold text-slate-700">{t('dashboard.empty')}</p>
-              <button
-                onClick={() => {
-                  setSelectedOccupation('All');
-                  setSelectedIncome('All');
-                  setSearchQuery('');
-                }}
-                className="mt-2 text-xs font-bold text-teal-700 hover:underline"
-              >
-                {t('dashboard.resetAll')}
-              </button>
+              <p className="text-sm font-semibold text-slate-700">{schemeError ? t('dashboard.noRecommendations') : t('dashboard.empty')}</p>
             </div>
           )}
         </div>
@@ -527,185 +611,52 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {!isEditingProfile && currentUser.profileCompleted ? (
+          {!isEditingProfile && citizenProfile ? (
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                  <p className="text-xs font-semibold text-slate-500">{t('dashboard.name')}</p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">{currentUser.name}</p>
-                </div>
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
                   <p className="text-xs font-semibold text-slate-500">{t('dashboard.email')}</p>
                   <p className="mt-1 text-sm font-bold text-slate-900 break-all">{currentUser.email}</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                  <p className="text-xs font-semibold text-slate-500">{t('dashboard.stateLabel')}</p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">{currentUser.state}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                  <p className="text-xs font-semibold text-slate-500">{t('dashboard.district')}</p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">{currentUser.district || t('dashboard.notProvided')}</p>
-                </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                  <p className="text-xs font-semibold text-slate-500">{t('dashboard.mobile')}</p>
-                  <p className="mt-1 text-sm font-bold text-slate-900">{currentUser.phone || t('dashboard.notProvided')}</p>
+                {profileDetails.map(([label, value]) => (
+                  <div key={label} className="rounded-xl bg-slate-50 border border-slate-200 p-4">
+                    <p className="text-xs font-semibold text-slate-500">{label}</p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">{value}</p>
+                  </div>
+                ))}
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:col-span-2">
+                  <p className="text-xs font-semibold text-slate-500">{t('profileForm.familyDetails')}</p>
+                  <p className="mt-1 text-sm text-slate-800">{citizenProfile.familyDetails}</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:col-span-2">
                   <p className="text-xs font-semibold text-slate-500">{t('dashboard.interests')}</p>
-                  {currentUser.interests?.length ? (
+                  {citizenProfile.interests?.length ? (
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {currentUser.interests.map((interest) => (
-                        <span key={interest} className="rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-semibold text-teal-800">
-                          {t(`categories.${interestTranslationKeys[interest]}`)}
-                        </span>
+                      {citizenProfile.interests.map((interest) => (
+                        <span key={interest} className="rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-xs font-semibold text-teal-800">{interest}</span>
                       ))}
                     </div>
-                  ) : (
-                    <p className="mt-1 text-sm font-bold text-slate-900">{t('dashboard.noInterests')}</p>
-                  )}
+                  ) : <p className="mt-1 text-sm text-slate-600">{t('dashboard.noInterests')}</p>}
                 </div>
               </div>
-
               {profileMessage && <p role="status" className="text-sm font-medium text-emerald-700">{profileMessage}</p>}
-
             </div>
           ) : (
-          <form onSubmit={handleProfileSave} className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="profileName" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {t('dashboard.name')}
-                </label>
-                <input
-                  id="profileName"
-                  required
-                  maxLength={100}
-                  value={profileDraft.name}
-                  onChange={(event) => setProfileDraft({ ...profileDraft, name: event.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-              <div>
-                <label htmlFor="profileEmail" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {t('dashboard.email')}
-                </label>
-                <input
-                  id="profileEmail"
-                  type="email"
-                  value={currentUser.email}
-                  readOnly
-                  className="w-full px-3.5 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-600"
-                />
-              </div>
-              <div>
-                <label htmlFor="profileState" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {t('dashboard.stateLabel')}
-                </label>
-                <select
-                  id="profileState"
-                  required
-                  value={profileDraft.state}
-                  onChange={(event) => setProfileDraft({ ...profileDraft, state: event.target.value })}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  <option value="">{t('dashboard.selectState')}</option>
-                  {profileStates.map((state) => <option key={state} value={state}>{state}</option>)}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="profileDistrict" className="block text-xs font-bold text-slate-700 mb-1.5">
-                  {t('dashboard.district')} <span className="font-normal text-slate-400">{t('dashboard.optional')}</span>
-                </label>
-                <input
-                  id="profileDistrict"
-                  maxLength={100}
-                  value={profileDraft.district}
-                  onChange={(event) => setProfileDraft({ ...profileDraft, district: event.target.value })}
-                  placeholder={t('dashboard.yourDistrict')}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="profilePhone" className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
-                  <Phone className="w-3.5 h-3.5" />
-                  {t('dashboard.mobile')} <span className="font-normal text-slate-400">{t('dashboard.optional')}</span>
-                </label>
-                <input
-                  id="profilePhone"
-                  type="tel"
-                  value={profileDraft.phone}
-                  onChange={(event) => setProfileDraft({ ...profileDraft, phone: event.target.value })}
-                  placeholder={t('dashboard.phonePlaceholder')}
-                  className="w-full sm:max-w-md px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
-                <p className="mt-1 text-xs text-slate-500">{t('dashboard.phoneHelp')}</p>
-              </div>
-            </div>
-
-            <fieldset>
-              <legend className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-2">
-                <Heart className="w-3.5 h-3.5 text-rose-500" />
-                {t('dashboard.interests')} <span className="font-normal text-slate-400">{t('dashboard.optional')}</span>
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {profileInterests.map((interest) => {
-                  const isSelected = profileDraft.interests.includes(interest);
-                  return (
-                    <label
-                      key={interest}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${
-                        isSelected
-                          ? 'border-teal-300 bg-teal-50 text-teal-800'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => {
-                          const interests = isSelected
-                            ? profileDraft.interests.filter((item) => item !== interest)
-                            : [...profileDraft.interests, interest];
-                          setProfileDraft({ ...profileDraft, interests });
-                        }}
-                        className="sr-only"
-                      />
-                      {isSelected && <Check className="w-3 h-3" />}
-                      {t(`categories.${interestTranslationKeys[interest]}`)}
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-xs text-slate-500">
-                {t('dashboard.aadhaarNote')}
-              </p>
-            </fieldset>
-
-            {profileError && <p role="alert" className="text-sm font-medium text-rose-700">{profileError}</p>}
-            {profileMessage && <p role="status" className="text-sm font-medium text-emerald-700">{profileMessage}</p>}
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                disabled={isSavingProfile}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Save className="w-4 h-4" />
-                {isSavingProfile ? t('dashboard.saving') : t('dashboard.save')}
+          <div className="space-y-4">
+            <EligibilityProfileForm
+              profile={profileDraft}
+              states={profileStates}
+              errors={profileError ? { form: profileError } : {}}
+              saving={isSavingProfile}
+              onChange={setProfileDraft}
+              onSubmit={handleProfileSave}
+            />
+            {citizenProfile && (
+              <button type="button" onClick={handleProfileCancel} disabled={isSavingProfile} className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+                {t('dashboard.cancel')}
               </button>
-              {currentUser.profileCompleted && (
-                <button
-                  type="button"
-                  onClick={handleProfileCancel}
-                  disabled={isSavingProfile}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-                >
-                  <X className="w-4 h-4" />
-                  {t('dashboard.cancel')}
-                </button>
-              )}
-            </div>
-          </form>
+            )}
+          </div>
           )}
         </section>
 
@@ -725,7 +676,9 @@ export default function DashboardPage() {
       {selectedScheme && (
         <SchemeModal 
           scheme={selectedScheme} 
-          onClose={() => setSelectedScheme(null)} 
+          onClose={() => setSelectedScheme(null)}
+          onFavorite={() => handleFavorite(selectedScheme)}
+          onChecklistChange={(completedDocuments) => handleChecklistChange(selectedScheme, completedDocuments)}
         />
       )}
 

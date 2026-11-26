@@ -65,7 +65,10 @@
     "benefit": "મુખ્ય લાભ", "overview": "યોજનાની વિગતો", "eligibility": "પાત્રતાના માપદંડ",
     "documents": "જરૂરી દસ્તાવેજો", "close": "બંધ કરો", "official": "અધિકૃત પોર્ટલ",
     "demo": "પ્રદર્શન માટે નમૂનાની માહિતી", "department": "વિભાગ",
-    "centralSector": "કેન્દ્રીય ક્ષેત્ર", "centrallySponsored": "કેન્દ્ર પ્રાયોજિત"
+    "centralSector": "કેન્દ્રીય ક્ષેત્ર", "centrallySponsored": "કેન્દ્ર પ્રાયોજિત",
+    "maximumAssistance": "મહત્તમ સહાય", "deadline": "અરજીની છેલ્લી તારીખ",
+    "conditions": "મહત્ત્વની શરતો", "applicationSteps": "અરજી કેવી રીતે કરવી",
+    "sourceChecked": "સ્રોત: {{source}} · છેલ્લી ચકાસણી {{date}}", "documentsCompleted": "{{total}}માંથી {{completed}} દસ્તાવેજો તપાસ્યા"
   },
   "assistant": {
     "badge": "સામાન્ય ભાષામાં સહાય", "title": "તમારો સરકારી યોજના સહાયક",
@@ -170,8 +173,21 @@
     "footer": "SchemeSphere નાગરિક ડેશબોર્ડ", "backPortal": "જાહેર પોર્ટલ પર પાછા જાઓ",
     "greeting": "નમસ્તે, {{name}}!", "active": "સક્રિય", "notSpecified": "ઉલ્લેખિત નથી",
     "forState": "{{state}} માટે", "matchesInterests": "તમારી પસંદ સાથે મેળ ખાય છે",
-    "profileCompletion": "2માંથી {{count}} પ્રોફાઇલ વિગતો ભરેલી", "notProvided": "આપવામાં આવ્યું નથી",
-    "eligibilityNote": "પાત્રતા યોજનાના નિયમો પર આધારિત છે"
+    "profileCompletion": "10માંથી {{count}} પ્રોફાઇલ વિગતો ભરેલી", "notProvided": "આપવામાં આવ્યું નથી",
+    "eligibilityNote": "પાત્રતા યોજનાના નિયમો પર આધારિત છે",
+    "eligibleSchemes": "નિયમો સાથે મેળ", "favorites": "સાચવેલી યોજનાઓ", "savedSchemes": "તમારી મનપસંદ યોજનાઓ",
+    "favoritesOnly": "માત્ર મનપસંદ બતાવો", "loadingSchemes": "ચકાસેલા યોજના મેળ લોડ થઈ રહ્યા છે...",
+    "loadError": "પ્રોફાઇલ અથવા યોજના મેળ લોડ થઈ શક્યા નથી. ફરી પ્રયાસ કરો.",
+    "actionError": "આ ફેરફાર સાચવી શકાયો નથી. ફરી પ્રયાસ કરો.", "noRecommendations": "હજુ સુધી કોઈ ચકાસેલો યોજના મેળ નથી."
+  },
+  "eligibility": {
+    "eligible": "તમારા જવાબો અનુસાર પાત્ર", "potentially_eligible": "પાત્ર હોઈ શકે",
+    "not_eligible": "તમારા જવાબો અનુસાર પાત્ર નથી", "allStatuses": "પાત્રતાનાં તમામ પરિણામો",
+    "notEligibleTitle": "તમારા જવાબો સાથે મેળ ન ખાતી યોજનાઓ", "missingInformation": "હજુ જરૂરી માહિતી",
+    "ruleBased": "ફક્ત પ્રકાશિત માપદંડો અને તમારા જવાબોના આધારે",
+    "addFavorite": "યોજના સાચવો", "removeFavorite": "સાચવેલી યોજના દૂર કરો",
+    "preliminaryNotice": "આ માત્ર પ્રાથમિક તપાસ છે. અંતિમ પાત્રતા અને મંજૂરીનો નિર્ણય સરકારી અધિકારી લે છે.",
+    "resultExplanation": "આ પરિણામ કેવી રીતે નક્કી થયું"
   },
   "modal": {
     "welcome": "SchemeSphereમાં ફરી સ્વાગત છે", "profile": "નાગરિક પાત્રતા પ્રોફાઇલ",
@@ -203,6 +219,21 @@
     "save": "પ્રોફાઇલ સાચવો", "saving": "પ્રોફાઇલ સાચવાઈ રહી છે...", "continue": "સાચવીને આગળ વધો",
     "edit": "પ્રોફાઇલ સંપાદિત કરો", "saved": "પ્રોફાઇલ સફળતાપૂર્વક સાચવાઈ.",
     "required": "{{field}} જરૂરી છે.", "invalidAge": "1થી 120 વચ્ચેની ઉંમર દાખલ કરો.",
-    "invalidIncome": "યોગ્ય વાર્ષિક કુટુંબ આવક દાખલ કરો.", "familyHelp": "ઓળખ નંબર અથવા સંવેદનશીલ દસ્તાવેજો આપશો નહીં."
+    "invalidIncome": "યોગ્ય વાર્ષિક કુટુંબ આવક દાખલ કરો.", "familyHelp": "ઓળખ નંબર અથવા સંવેદનશીલ દસ્તાવેજો આપશો નહીં.",
+    "interests": "યોજનામાં રસ", "schemeQuestions": "યોજના સંબંધિત પ્રશ્નો",
+    "answerHelp": "ખાતરી ન હોય તો “ખાતરી નથી” પસંદ કરો. SchemeSphere સરકારી રેકોર્ડથી જવાબોની ચકાસણી કરતું નથી.",
+    "yes": "હા", "no": "ના", "unknown": "ખાતરી નથી",
+    "pmKisanLandholding": "શું તમારું કુટુંબ PM-KISANની જમીન માલિકીની શરત પૂરી કરે છે?",
+    "pmKisanExclusion": "શું PM-KISANના બાકાત રાખવાના માપદંડો તમારા કુટુંબને લાગુ પડે છે?",
+    "pmSvanidhiVendor": "સ્થાનિક નિયમો અનુસાર શું તમે શેરીના વેપારી છો?",
+    "pmSvanidhiNotified": "શું તમારા રાજ્ય/કેન્દ્રશાસિત પ્રદેશે Street Vendors Act હેઠળ PM SVANidhi જાહેર કરી છે?",
+    "pmSvanidhiProof": "વેપારીનો કયો દસ્તાવેજ અથવા અરજીનો માર્ગ લાગુ પડે છે?",
+    "certificate": "વેન્ડિંગ પ્રમાણપત્ર", "identityCard": "વેપારી ઓળખપત્ર",
+    "letterOfRecommendation": "ભલામણ પત્ર (LoR) માર્ગ", "none": "નથી / હજી ઉપલબ્ધ નથી",
+    "genderFemale": "સ્ત્રી", "genderMale": "પુરુષ", "genderNonBinary": "નોન-બાઇનરી", "genderPreferNotToSay": "કહેવા ઇચ્છતા નથી",
+    "categoryGeneral": "સામાન્ય", "categoryOBC": "OBC", "categorySC": "SC", "categoryST": "ST",
+    "educationNone": "ઔપચારિક શિક્ષણ નથી", "educationPrimary": "પ્રાથમિક", "educationSecondary": "માધ્યમિક",
+    "educationHigherSecondary": "ઉચ્ચ માધ્યમિક", "educationDiploma": "ડિપ્લોમા",
+    "educationUndergraduate": "સ્નાતક", "educationPostgraduate": "અનુસ્નાતક", "educationOther": "અન્ય"
   }
 }

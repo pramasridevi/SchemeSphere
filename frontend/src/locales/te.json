@@ -65,7 +65,10 @@
     "benefit": "ప్రధాన ప్రయోజనం", "overview": "పథకం వివరాలు", "eligibility": "అర్హత ప్రమాణాలు",
     "documents": "అవసరమైన పత్రాలు", "close": "మూసివేయండి", "official": "అధికారిక పోర్టల్",
     "demo": "ప్రదర్శన కోసం నమూనా సమాచారం", "department": "శాఖ",
-    "centralSector": "కేంద్ర రంగం", "centrallySponsored": "కేంద్ర ప్రాయోజిత"
+    "centralSector": "కేంద్ర రంగం", "centrallySponsored": "కేంద్ర ప్రాయోజిత",
+    "maximumAssistance": "గరిష్ఠ సహాయం", "deadline": "దరఖాస్తు గడువు",
+    "conditions": "ముఖ్యమైన షరతులు", "applicationSteps": "దరఖాస్తు విధానం",
+    "sourceChecked": "మూలం: {{source}} · చివరిగా తనిఖీ: {{date}}", "documentsCompleted": "{{total}}లో {{completed}} పత్రాలు గుర్తించబడ్డాయి"
   },
   "assistant": {
     "badge": "సహజ భాషా సహాయం", "title": "మీ ప్రభుత్వ పథకాల సహాయకుడు",
@@ -170,8 +173,21 @@
     "footer": "SchemeSphere పౌర డ్యాష్‌బోర్డ్", "backPortal": "పబ్లిక్ పోర్టల్‌కు తిరిగి వెళ్లండి",
     "greeting": "నమస్కారం, {{name}}!", "active": "క్రియాశీలం", "notSpecified": "పేర్కొనలేదు",
     "forState": "{{state}} కోసం", "matchesInterests": "మీ ఆసక్తులకు సరిపోతుంది",
-    "profileCompletion": "2లో {{count}} ప్రొఫైల్ వివరాలు పూర్తయ్యాయి", "notProvided": "ఇవ్వలేదు",
-    "eligibilityNote": "అర్హత పథక నియమాలపై ఆధారపడి ఉంటుంది"
+    "profileCompletion": "10లో {{count}} ప్రొఫైల్ వివరాలు పూర్తయ్యాయి", "notProvided": "ఇవ్వలేదు",
+    "eligibilityNote": "అర్హత పథక నియమాలపై ఆధారపడి ఉంటుంది",
+    "eligibleSchemes": "నియమాలకు సరిపోలినవి", "favorites": "భద్రపరిచిన పథకాలు", "savedSchemes": "మీ ఇష్టమైన పథకాలు",
+    "favoritesOnly": "ఇష్టమైనవి మాత్రమే చూపించు", "loadingSchemes": "ధృవీకరించిన పథక సరిపోలికలను లోడ్ చేస్తోంది...",
+    "loadError": "ప్రొఫైల్ లేదా పథక సరిపోలికలను లోడ్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+    "actionError": "ఈ మార్పును భద్రపరచలేకపోయాం. మళ్లీ ప్రయత్నించండి.", "noRecommendations": "ఇంకా ధృవీకరించిన పథక సరిపోలికలు లేవు."
+  },
+  "eligibility": {
+    "eligible": "మీ సమాధానాల ప్రకారం అర్హులు", "potentially_eligible": "అర్హత ఉండవచ్చు",
+    "not_eligible": "మీ సమాధానాల ప్రకారం అర్హులు కాదు", "allStatuses": "అన్ని అర్హత ఫలితాలు",
+    "notEligibleTitle": "మీ సమాధానాలకు సరిపోని పథకాలు", "missingInformation": "ఇంకా అవసరమైన సమాచారం",
+    "ruleBased": "ప్రచురిత ప్రమాణాలు, మీ సమాధానాల ఆధారంగానే",
+    "addFavorite": "పథకాన్ని భద్రపరచు", "removeFavorite": "భద్రపరిచిన పథకాన్ని తొలగించు",
+    "preliminaryNotice": "ఇది ప్రాథమిక పరిశీలన మాత్రమే. తుది అర్హత, ఆమోద నిర్ణయం ప్రభుత్వ అధికారులదే.",
+    "resultExplanation": "ఈ ఫలితం ఎలా నిర్ణయించబడింది"
   },
   "modal": {
     "welcome": "SchemeSphere‌కు తిరిగి స్వాగతం", "profile": "పౌర అర్హత ప్రొఫైల్",
@@ -203,6 +219,21 @@
     "save": "ప్రొఫైల్ భద్రపరచండి", "saving": "ప్రొఫైల్ భద్రపరుస్తోంది...", "continue": "భద్రపరచి కొనసాగండి",
     "edit": "ప్రొఫైల్ సవరించండి", "saved": "ప్రొఫైల్ విజయవంతంగా భద్రపరచబడింది.",
     "required": "{{field}} అవసరం.", "invalidAge": "1 నుంచి 120 మధ్య వయస్సు నమోదు చేయండి.",
-    "invalidIncome": "సరైన వార్షిక కుటుంబ ఆదాయాన్ని నమోదు చేయండి.", "familyHelp": "గుర్తింపు సంఖ్యలు లేదా సున్నితమైన పత్రాలు ఇవ్వవద్దు."
+    "invalidIncome": "సరైన వార్షిక కుటుంబ ఆదాయాన్ని నమోదు చేయండి.", "familyHelp": "గుర్తింపు సంఖ్యలు లేదా సున్నితమైన పత్రాలు ఇవ్వవద్దు.",
+    "interests": "పథకాలపై ఆసక్తులు", "schemeQuestions": "పథకానికి సంబంధించిన ప్రశ్నలు",
+    "answerHelp": "నిర్ధారించలేని విషయం అయితే “తెలియదు” ఎంచుకోండి. SchemeSphere ప్రభుత్వ రికార్డులతో ఈ సమాధానాలను ధృవీకరించదు.",
+    "yes": "అవును", "no": "కాదు", "unknown": "తెలియదు",
+    "pmKisanLandholding": "మీ కుటుంబం PM-KISAN భూమి యాజమాన్య ప్రమాణాన్ని తీరుస్తుందా?",
+    "pmKisanExclusion": "PM-KISAN మినహాయింపు ప్రమాణాలు మీ కుటుంబానికి వర్తిస్తాయా?",
+    "pmSvanidhiVendor": "స్థానిక నిబంధనల ప్రకారం మీరు వీధి వ్యాపారినా?",
+    "pmSvanidhiNotified": "మీ రాష్ట్రం/కేంద్రపాలిత ప్రాంతం Street Vendors Act కింద PM SVANidhiని ప్రకటించిందా?",
+    "pmSvanidhiProof": "ఏ విక్రేత పత్రం లేదా దరఖాస్తు మార్గం వర్తిస్తుంది?",
+    "certificate": "విక్రయ ధృవీకరణ పత్రం", "identityCard": "విక్రేత గుర్తింపు కార్డు",
+    "letterOfRecommendation": "సిఫార్సు లేఖ (LoR) మార్గం", "none": "లేదు / ఇంకా అందుబాటులో లేదు",
+    "genderFemale": "స్త్రీ", "genderMale": "పురుషుడు", "genderNonBinary": "నాన్-బైనరీ", "genderPreferNotToSay": "చెప్పదలచుకోలేదు",
+    "categoryGeneral": "సాధారణ", "categoryOBC": "OBC", "categorySC": "SC", "categoryST": "ST",
+    "educationNone": "సాధారణ విద్య లేదు", "educationPrimary": "ప్రాథమిక", "educationSecondary": "మాధ్యమిక",
+    "educationHigherSecondary": "ఉన్నత మాధ్యమిక", "educationDiploma": "డిప్లొమా",
+    "educationUndergraduate": "స్నాతక", "educationPostgraduate": "స్నాతకోత్తర", "educationOther": "ఇతర"
   }
 }
